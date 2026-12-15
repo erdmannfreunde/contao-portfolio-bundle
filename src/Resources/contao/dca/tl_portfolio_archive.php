@@ -183,16 +183,16 @@ class tl_portfolio_archive extends Backend
         }
 
         // Set root IDs
-        if (empty($user->news) || !is_array($user->news))
+        if (empty($user->portfolio) || !is_array($user->portfolio))
         {
             $root = array(0);
         }
         else
         {
-            $root = $user->news;
+            $root = $user->portfolio;
         }
 
-        $GLOBALS['TL_DCA']['tl_news_archive']['list']['sorting']['root'] = $root;
+        $GLOBALS['TL_DCA']['tl_portfolio_archive']['list']['sorting']['root'] = $root;
     }
 
     /**
@@ -217,18 +217,18 @@ class tl_portfolio_archive extends Backend
         }
 
         // The archive is enabled already
-        if (in_array($insertId, $root, true)) {
+        if (in_array($insertId, $root, false)) {
             return;
         }
 
         /** @var AttributeBagInterface $objSessionBag */
-        $objSessionBag = System::getContainer()->get('session')->getBag('contao_backend');
+        $objSessionBag = System::getContainer()->get('request_stack')->getSession()->getBag('contao_backend');
 
         $arrNew = $objSessionBag->get('new_records');
 
-        if (is_array($arrNew['tl_portfolio_archive']) && in_array($insertId, $arrNew['tl_portfolio_archive'], true)) {
+        if (is_array($arrNew['tl_portfolio_archive'] ?? null) && in_array($insertId, $arrNew['tl_portfolio_archive'], false)) {
             // Add the permissions on group level
-            if ('custom' !== $this->User->inherit) {
+            if ('custom' !== $this->User->inherit && !empty($this->User->groups)) {
                 $objGroup = $this->Database::getInstance()
                     ->execute('SELECT id, portfolio, portfoliop FROM tl_user_group WHERE id IN('.implode(',', array_map('\intval', $this->User->groups)).')')
                 ;

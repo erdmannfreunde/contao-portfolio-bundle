@@ -12,7 +12,6 @@ declare(strict_types=1);
 
 use Contao\Date;
 use Contao\Image;
-use Contao\Input;
 use Contao\Config;
 use Contao\System;
 use Contao\Backend;
@@ -394,116 +393,6 @@ class tl_portfolio extends Backend
     {
         parent::__construct();
         $this->import(BackendUser::class, 'User');
-    }
-
-    /**
-     * Check permissions to edit table tl_portfolio
-     *
-     * @throws AccessDeniedException
-     */
-    public function checkPermission(): void
-    {
-        if ($this->User->isAdmin) {
-            return;
-        }
-
-        // Set the root IDs
-        if (empty($this->User->portfolio) || !is_array($this->User->portfolio)) {
-            $root = array(0);
-        } else {
-            $root = $this->User->portfolio;
-        }
-
-        $id = Input::get('id') !== '' ? Input::get('id') : CURRENT_ID;
-
-        // Check current action
-        switch (Input::get('act')) {
-            case 'paste':
-            case 'select':
-                // Check CURRENT_ID here (see #247)
-                if (!in_array(CURRENT_ID, $root, true)) {
-                    throw new AccessDeniedException('Not enough permissions to access portfolio archive ID ' . $id . '.');
-                }
-                break;
-
-            case 'create':
-                if (!Input::get('pid') || !in_array(Input::get('pid'), $root, true)) {
-                    throw new AccessDeniedException('Not enough permissions to create portfolio items in portfolio archive ID ' . Input::get('pid') . '.');
-                }
-                break;
-
-            case 'cut':
-            case 'copy':
-                if (Input::get('act') === 'cut' && Input::get('mode') === 1) {
-                    $objArchive = Database::getInstance()
-                        ->prepare("SELECT pid FROM tl_portfolio WHERE id=?")
-                        ->limit(1)
-                        ->execute(Input::get('pid'));
-
-                    if ($objArchive->numRows < 1) {
-                        throw new AccessDeniedException('Invalid portfolio item ID ' . Input::get('pid') . '.');
-                    }
-
-                    $pid = $objArchive->pid;
-                } else {
-                    $pid = Input::get('pid');
-                }
-
-                if (!in_array($pid, $root, true)) {
-                    throw new AccessDeniedException('Not enough permissions to ' . Input::get('act') . ' portfolio item ID ' . $id . ' to portfolio archive ID ' . $pid . '.');
-                }
-            // no break
-
-            case 'edit':
-            case 'show':
-            case 'delete':
-            case 'toggle':
-            case 'feature':
-                $objArchive = Database::getInstance()
-                    ->prepare("SELECT pid FROM tl_portfolio WHERE id=?")
-                    ->limit(1)
-                    ->execute($id);
-
-                if ($objArchive->numRows < 1) {
-                    throw new AccessDeniedException('Invalid portfolio item ID ' . $id . '.');
-                }
-
-                if (!in_array($objArchive->pid, $root, true)) {
-                    throw new AccessDeniedException('Not enough permissions to ' . Input::get('act') . ' portfolio item ID ' . $id . ' of portfolio archive ID ' . $objArchive->pid . '.');
-                }
-                break;
-
-            case 'editAll':
-            case 'deleteAll':
-            case 'overrideAll':
-            case 'cutAll':
-            case 'copyAll':
-                if (!in_array($id, $root, true)) {
-                    throw new AccessDeniedException('Not enough permissions to access portfolio archive ID ' . $id . '.');
-                }
-
-                $objArchive = Database::getInstance()
-                    ->prepare("SELECT id FROM tl_portfolio WHERE pid=?")
-                    ->execute($id);
-
-                /** @var SessionInterface $objSession */
-                $objSession = System::getContainer()->get('session');
-
-                $session = $objSession->all();
-                $session['CURRENT']['IDS'] = array_intersect((array)$session['CURRENT']['IDS'], $objArchive->fetchEach('id'));
-                $objSession->replace($session);
-                break;
-
-            default:
-                if (Input::get('act')) {
-                    throw new AccessDeniedException('Invalid command "' . Input::get('act') . '".');
-                }
-
-                if (!in_array($id, $root, true)) {
-                    throw new AccessDeniedException('Not enough permissions to access portfolio archive ID ' . $id . '.');
-                }
-                break;
-        }
     }
 
     /**
