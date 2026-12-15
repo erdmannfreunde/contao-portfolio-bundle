@@ -16,3 +16,6 @@ services:
 
   EuF\PortfolioBundle\Picker\:
     resource: '../../Picker/*'
+
+  EuF\PortfolioBundle\Security\Voter\:
+    resource: '../../Security/Voter/*'
