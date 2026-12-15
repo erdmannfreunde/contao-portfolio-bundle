@@ -90,7 +90,7 @@ class PortfolioModel extends Model
         // not working because $t.categories is still a serialized array
         if ($arrCategories) {
             $stringCategories = StringUtil::deserialize($arrCategories);
-            $arrColumns[] = "$t.categories LIKE '%\"".implode("\"%' OR $t.categories LIKE '%\"", array_map('\intval', $stringCategories))."\"%'";
+            $arrColumns[] = "($t.categories LIKE '%\"".implode("\"%' OR $t.categories LIKE '%\"", array_map('\intval', $stringCategories))."\"%')";
         }
 
         $arrOptions['limit'] = $intLimit;
@@ -131,7 +131,7 @@ class PortfolioModel extends Model
         // check if categories are selected and filter by them
         if ($arrCategories) {
             $stringCategories = StringUtil::deserialize($arrCategories);
-            $arrColumns[] = "$t.categories LIKE '%\"".implode("\"%' OR $t.categories LIKE '%\"", array_map('\intval', $stringCategories))."\"%'";
+            $arrColumns[] = "($t.categories LIKE '%\"".implode("\"%' OR $t.categories LIKE '%\"", array_map('\intval', $stringCategories))."\"%')";
         }
 
         return static::countBy($arrColumns, null, $arrOptions);
