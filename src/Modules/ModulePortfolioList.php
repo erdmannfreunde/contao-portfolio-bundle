@@ -57,6 +57,13 @@ class ModulePortfolioList extends ModulePortfolio
             return $objTemplate->parse();
         }
 
+        $this->portfolio_archives = $this->sortOutProtected(StringUtil::deserialize($this->portfolio_archives, true));
+
+        // Return if there are no archives
+        if (empty($this->portfolio_archives)) {
+            return '';
+        }
+
         // Show the portfolio reader if an item has been selected
         if ($this->portfolio_readerModule > 0 && null !== Input::get('auto_item')) {
             return $this->getFrontendModule($this->portfolio_readerModule, $this->strColumn);
@@ -72,7 +79,7 @@ class ModulePortfolioList extends ModulePortfolio
      */
     protected function compile(): void
     {
-        $arrPids = StringUtil::deserialize($this->portfolio_archives);
+        $arrPids = $this->portfolio_archives;
         $limit = null;
         $offset = (int) $this->skipFirst;
         $categoryList = [];
